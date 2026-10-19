@@ -277,6 +277,19 @@ class SoloTest(ServerTest):
         status, data = a.get_json("multiplayer/record/defense")
         self.assertEqual(data["data"], [])  # practice isn't a defense
 
+        # The week ends: the rank is recorded for prizes and trophies reset
+        db = sqlite3.connect(os.path.join(self.tmp, "test.db"))
+        week = int(db.execute("SELECT value FROM meta WHERE key='settled_tournament'").fetchone()[0])
+        db.execute("UPDATE meta SET value=? WHERE key IN ('settled_tournament', 'trophies_reset')", (str(week - 1),))
+        db.commit()
+        status, data = a.get_json("multiplayer/player/solo")
+        self.assertEqual(data["trophies"], 0)
+        rank = db.execute("SELECT rank FROM rewards WHERE username='solo' AND tournament_id=?", (week,)).fetchone()
+        self.assertEqual(rank[0], 1)
+        db.execute("DELETE FROM rewards")
+        db.commit()
+        db.close()
+
         # Tournament ids are ones the game knows (db_Tournament.json: 1-216)
         status, data = a.get_json("multiplayer/tournament/expiration/")
         self.assertTrue(1 <= data["data"]["tournament_id"] <= 216, data)

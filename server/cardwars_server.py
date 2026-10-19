@@ -935,12 +935,15 @@ class Handler(BaseHTTPRequestHandler):
     # tournaments (weekly, ending Monday 00:00 UTC)
 
     def settle_tournaments(self):
+        """At the end of each weekly tournament: record everyone's rank for the
+        prizes, then reset all trophies to 0 so each week starts fresh."""
         tid, _ = current_tournament()
         row = self.store.one("SELECT value FROM meta WHERE key='settled_tournament'")
         settled = int(row["value"]) if row else tid - 1
         if settled >= tid - 1:
             if row is None:
                 self.store.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('settled_tournament', ?)", str(settled))
+            self.reset_trophies_after(settled)
             return
         with self.store.lock:
             players = self.store.all(
@@ -953,6 +956,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.store.run("UPDATE mp_players SET prev_rank=? WHERE username=?", rank, p["username"])
             self.store.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('settled_tournament', ?)", str(tid - 1))
         log.info("settled tournament %d (%d ranked players)", tid - 1, len(players))
+        self.reset_trophies_after(tid - 1)
+
+    def reset_trophies_after(self, settled):
+        # Also catches up a week that was settled before weekly resets existed.
+        row = self.store.one("SELECT value FROM meta WHERE key='trophies_reset'")
+        if row is not None and int(row["value"]) >= settled:
+            return
+        with self.store.lock:
+            self.store.run("UPDATE mp_players SET trophies=0")
+            self.store.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('trophies_reset', ?)", str(settled))
+        log.info("trophies reset after tournament %d", settled)
 
     def route_tournament(self, method, rest):
         action = rest[0] if rest else ""
