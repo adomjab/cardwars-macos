@@ -233,7 +233,8 @@ Useful commands on the server:
 
 What it does: accounts, cloud saves, multiplayer (you fight other players'
 saved decks), leaderboards and weekly tournaments (ending Monday 00:00 UTC,
-cycling through the game's 216 tournaments and their prizes). While you're the
+cycling through the game's 216 tournaments and their prizes). When a week
+ends, everyone's rank is recorded for the prizes and all trophies reset to 0. While you're the
 only player with a Deck Wars deck, you practice against a copy of your own
 deck. In-app purchases are switched off.
 
