@@ -3,7 +3,7 @@ new file mode 100644
 index 00000000..41e2a160
 --- /dev/null
 +++ b/Assets/Editor/MacBuild.cs
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,74 @@
 +using System;
 +using System.IO;
 +using System.Linq;
@@ -28,6 +28,9 @@ index 00000000..41e2a160
 +		PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, "com.shishkabob.cardwars");
 +		PlayerSettings.macRetinaSupport = true;
 +		PlayerSettings.resizableWindow = true;
++		// Cover the whole screen when fullscreen. The project's old setting (mode 2,
++		// "with menu bar and Dock") left black bars at the top and bottom.
++		PlayerSettings.macFullscreenMode = MacFullscreenMode.FullscreenWindow;
 +		Build(BuildTarget.StandaloneOSX, GetArg("-buildOutput") ?? DefaultOutput, "macOS");
 +	}
 +
